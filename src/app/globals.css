@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #040a16;
+  --color-panel: #07142a;
+  --color-cyan-glow: #22d3ee;
+  --color-gold: #fbbf24;
+  --font-display: "Impact", "Haettenschweiler", "Arial Narrow Bold", "Trebuchet MS", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #030812;
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 0% 30%, rgba(37, 99, 235, 0.18), transparent 60%),
+    radial-gradient(800px 500px at 100% 90%, rgba(34, 211, 238, 0.1), transparent 60%);
+  background-attachment: fixed;
+  color: #e6f4ff;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* Framed neon panel */
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 22, 48, 0.92), rgba(4, 12, 28, 0.94));
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(4, 10, 22, 0.9),
+    0 0 22px rgba(34, 211, 238, 0.14),
+    inset 0 0 30px rgba(34, 211, 238, 0.06);
+}
+.panel-gold {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(4, 10, 22, 0.9),
+    0 0 22px rgba(251, 191, 36, 0.12),
+    inset 0 0 30px rgba(34, 211, 238, 0.05);
+}
+.panel-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.panel-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(103, 232, 249, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(4, 10, 22, 0.9),
+    0 0 30px rgba(34, 211, 238, 0.35),
+    inset 0 0 30px rgba(34, 211, 238, 0.1);
+}
+
+.btn-gold,
+.btn-cyan,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 10px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+.btn-gold:hover,
+.btn-cyan:hover,
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+.btn-gold {
+  color: #1c1203;
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  border: 1px solid #fde68a;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+}
+.btn-cyan {
+  color: #e6fbff;
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.55), rgba(8, 47, 73, 0.7));
+  border: 1px solid #22d3ee;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+}
+.btn-ghost {
+  color: #bae6fd;
+  background: transparent;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+.btn-sm {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.75rem;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  background: rgba(2, 8, 20, 0.8);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  color: #e6f4ff;
+  outline: none;
+}
+.input:focus {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+}
+select.input option {
+  background: #07142a;
+}
+
+.title-glow {
+  color: #67e8f9;
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.7);
+}
+.gold-text {
+  color: #fbbf24;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #67e8f9;
+  text-shadow: 0 0 16px rgba(34, 211, 238, 0.7);
+}
+.gem {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: #22d3ee;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px #22d3ee;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+.scroll-hide::-webkit-scrollbar {
+  display: none;
+}
+.scroll-hide {
+  scrollbar-width: none;
+}
