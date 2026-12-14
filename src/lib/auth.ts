@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, hasDatabase } from "@/db";
 import { sessions, users } from "@/db/schema";
 
 const COOKIE = "bds_session";
@@ -23,6 +23,7 @@ export function verifyPassword(password: string, stored: string) {
 }
 
 export async function createSession(userId: number) {
+  if (!hasDatabase()) return;
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400_000);
   await db.insert(sessions).values({ token, userId, expiresAt });
@@ -36,6 +37,7 @@ export async function createSession(userId: number) {
 }
 
 export async function destroySession() {
+  if (!hasDatabase()) return;
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (token) await db.delete(sessions).where(eq(sessions.token, token));
@@ -52,6 +54,7 @@ export type SessionUser = {
 };
 
 export async function getUser(): Promise<SessionUser | null> {
+  if (!hasDatabase()) return null;
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;

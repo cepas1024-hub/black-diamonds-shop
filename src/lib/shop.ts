@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, ilike, or, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, hasDatabase } from "@/db";
 import { presence, products } from "@/db/schema";
 
 export const DISCORD_URL =
@@ -43,7 +43,37 @@ export async function ensureSeed() {
   seeded = true;
 }
 
+/** Demo catalog used when no DATABASE_URL is configured yet, so the UI still renders. */
+export type DemoProduct = Product & { isDemo: true };
+
+export function demoProducts(): DemoProduct[] {
+  return SEED.map((p, i) => ({
+    ...p,
+    id: -(i + 1),
+    downloadUrl: null,
+    featured: true,
+    active: true,
+    sales: [420, 180, 96, 140, 310, 88, 205, 132, 74][i] ?? 0,
+    createdAt: new Date(Date.now() - i * 86_400_000),
+    isDemo: true as const,
+  })) as unknown as DemoProduct[];
+}
+
 export async function listProducts(opts: { category?: string; q?: string; sort?: string } = {}) {
+  if (!hasDatabase()) {
+    let all = demoProducts();
+    if (opts.category) all = all.filter((p) => p.category === opts.category);
+    if (opts.q) {
+      const q = opts.q.toLowerCase();
+      all = all.filter(
+        (p) => p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q),
+      );
+    }
+    if (opts.sort === "price-asc") all.sort((a, b) => a.priceCents - b.priceCents);
+    else if (opts.sort === "price-desc") all.sort((a, b) => b.priceCents - a.priceCents);
+    else if (opts.sort === "popular") all.sort((a, b) => b.sales - a.sales);
+    return all;
+  }
   await ensureSeed();
   const conds = [eq(products.active, true)];
   if (opts.category) conds.push(eq(products.category, opts.category));
@@ -63,6 +93,7 @@ export async function listProducts(opts: { category?: string; q?: string; sort?:
 }
 
 export async function onlineCount() {
+  if (!hasDatabase()) return 0;
   const since = new Date(Date.now() - 2 * 60_000);
   const [{ count }] = await db
     .select({ count: sql<number>`count(*)::int` })

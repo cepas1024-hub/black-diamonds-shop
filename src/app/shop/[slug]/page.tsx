@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, hasDatabase } from "@/db";
 import { orderItems, orders, products } from "@/db/schema";
 import { getUser } from "@/lib/auth";
 import { addToCart } from "@/lib/actions";
-import { categoryLabel, listProducts, money } from "@/lib/shop";
+import { categoryLabel, demoProducts, listProducts, money } from "@/lib/shop";
 import ProductCard from "@/components/ProductCard";
 import { BoltIcon, CartIcon, ShieldIcon } from "@/components/Icons";
 
@@ -13,12 +13,14 @@ export const dynamic = "force-dynamic";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [p] = await db.select().from(products).where(and(eq(products.slug, slug), eq(products.active, true)));
+  const [p] = hasDatabase()
+    ? await db.select().from(products).where(and(eq(products.slug, slug), eq(products.active, true)))
+    : demoProducts().filter((d) => d.slug === slug);
   if (!p) notFound();
 
   const user = await getUser();
   let owned = false;
-  if (user) {
+  if (user && hasDatabase()) {
     const [o] = await db
       .select({ id: orderItems.id })
       .from(orderItems)
